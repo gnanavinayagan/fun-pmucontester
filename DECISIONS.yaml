@@ -1,0 +1,415 @@
+---
+# PMU Connection Tester - Decision Architecture Document
+# Created: 2025-01-15
+# Project: PMU Connection Tester - Real-time Protocol Testing and Visualization
+
+decisions:
+  - decision_id: "ui-architecture-2025-01"
+    date: "2025-01-15"
+    context: "PMU Connection Tester requires real-time visualization at 50 Hz with low latency (<50ms). Application needs protocol testing, connection management, and high-frequency data streaming."
+    urgency: "high"
+    options:
+      - name: "Desktop UI Application"
+        effort: "3-4 weeks"
+        risk: "medium"
+        pros: ["native 50 Hz performance", "direct hardware access", "GPU acceleration", "offline capability", "single executable"]
+        cons: ["platform-specific builds", "complex deployment", "dockerization challenges"]
+      - name: "Web-based UI Application"
+        effort: "2-3 weeks"
+        risk: "medium-high"
+        pros: ["cross-platform", "modern frameworks", "easier remote access", "REST API", "easier dockerization"]
+        cons: ["browser rendering overhead", "WebSocket latency", "no direct serial access", "larger memory footprint"]
+    decision: "Web-based UI Application"
+    rationale: "Faster development timeline is critical. Modern browsers can handle 50 Hz with WebGL/Canvas optimization. Backend can handle serial/network protocols while frontend focuses on visualization."
+    success_criteria: ["Achieve <50ms latency from data reception to visualization", "Smooth 50 Hz rendering without frame drops", "Memory usage <500 MB including browser"]
+    rollback_plan: "If performance benchmarks fail in Phase 3, migrate to PyQt desktop application using same backend protocol parser"
+
+  - decision_id: "web-framework-stack-2025-01"
+    date: "2025-01-15"
+    context: "Web-based UI application selected. Need frontend and backend frameworks for real-time PMU data visualization at 50 Hz with protocol testing capabilities."
+    urgency: "high"
+    options:
+      - name: "React + FastAPI (Python)"
+        effort: "2-3 weeks"
+        risk: "low"
+        pros: ["Python IEEE C37.118 parser libraries", "excellent WebSocket support", "mature React ecosystem", "TypeScript type safety", "reuse synchrophasor libraries"]
+        cons: ["Python slower for 50 Hz parsing", "two-language stack", "Plotly.js heavyweight"]
+      - name: "React + Node.js (Express/Fastify)"
+        effort: "3-4 weeks"
+        risk: "medium"
+        pros: ["single JavaScript language", "excellent real-time WebSocket", "lightweight", "full-stack JS developers"]
+        cons: ["implement IEEE C37.118 parser from scratch", "no PMU libraries", "complex binary parsing"]
+      - name: "Electron + React (Self-Contained)"
+        effort: "2-3 weeks"
+        risk: "medium"
+        pros: ["desktop-like experience", "direct serial port access", "single packaged app", "no separate server"]
+        cons: ["large bundle size (100+ MB)", "browser rendering limits", "complex build", "not web-accessible"]
+    decision: "React + FastAPI (Python)"
+    rationale: "Leverage existing Python PMU/synchrophasor libraries for faster development. FastAPI provides modern async WebSocket support. React+TypeScript ensures type-safe frontend. Accept Python performance trade-off for development speed."
+    success_criteria: ["Parse and stream 50 Hz data without drops", "WebSocket latency <30ms", "Frontend renders at 50 Hz smoothly", "Successful integration with synchrophasor library"]
+    rollback_plan: "If Python performance is insufficient, migrate parser to Rust/C++ with Python bindings, or switch to Node.js with custom binary parser"
+
+  - decision_id: "visualization-library-2025-01"
+    date: "2025-01-15"
+    context: "React frontend needs high-performance charting for 50 Hz real-time data visualization. Must handle frequency monitor (1 line) and phasor angles (up to 5 simultaneous traces) with smooth scrolling."
+    urgency: "critical"
+    options:
+      - name: "Plotly.js"
+        effort: "1 week"
+        risk: "high"
+        pros: ["beautiful charts", "easy configuration", "built-in zoom/pan", "excellent docs"]
+        cons: ["heavy 3 MB library", "not optimized for 50 Hz", "expensive re-renders", "will drop frames"]
+      - name: "Recharts"
+        effort: "1-2 weeks"
+        risk: "medium-high"
+        pros: ["React-friendly API", "lighter than Plotly", "good docs", "composable components"]
+        cons: ["struggles at 50 Hz", "limited real-time optimization", "full re-renders"]
+      - name: "uPlot"
+        effort: "2 weeks"
+        risk: "low"
+        pros: ["designed for real-time streaming", "tiny 45 KB", "canvas-based rendering", "handles 50+ Hz smoothly", "built for time-series"]
+        cons: ["manual configuration", "less styling out-of-box", "smaller community"]
+      - name: "Custom Canvas Rendering"
+        effort: "3-4 weeks"
+        risk: "medium"
+        pros: ["complete control", "absolute best performance", "no library overhead"]
+        cons: ["significant dev time", "implement all features manually", "more bugs and maintenance"]
+    decision: "uPlot"
+    rationale: "uPlot is specifically designed for high-frequency time-series streaming data. Proven performance at 50+ Hz with minimal overhead (45 KB). Canvas-based rendering ensures smooth animation. Accept manual configuration trade-off for guaranteed performance."
+    success_criteria: ["Render 50 Hz data without frame drops", "Smooth scrolling with 3000 data points", "Handle 5 simultaneous phasor traces", "Memory usage <100 MB for charts"]
+    rollback_plan: "If uPlot lacks required features, fall back to Custom Canvas implementation using proven patterns from uPlot source code"
+
+  - decision_id: "backend-communication-protocol-2025-01"
+    date: "2025-01-15"
+    context: "FastAPI backend needs to stream 50 Hz PMU data frames to React frontend and receive commands (Connect, Request Config, Turn ON/OFF Data). Latency must be <50ms end-to-end."
+    urgency: "high"
+    options:
+      - name: "WebSocket (Full Duplex)"
+        effort: "1 week"
+        risk: "low"
+        pros: ["true real-time bidirectional", "single persistent connection", "low overhead", "native browser support", "FastAPI excellent support", "50 Hz capable"]
+        cons: ["connection state management", "reconnection logic needed", "firewall/proxy issues"]
+      - name: "Server-Sent Events (SSE)"
+        effort: "1 week"
+        risk: "medium"
+        pros: ["simple implementation", "auto-reconnection built-in", "HTTP compatible", "EventSource API"]
+        cons: ["only server-to-client", "less efficient", "not bidirectional", "need separate HTTP for commands"]
+      - name: "HTTP Polling (Short/Long)"
+        effort: "1 week"
+        risk: "high"
+        pros: ["simple implementation", "works everywhere", "no connection state"]
+        cons: ["cannot achieve 50 Hz reliably", "high overhead", "wastes bandwidth", "not suitable for real-time"]
+      - name: "gRPC with Streaming"
+        effort: "2-3 weeks"
+        risk: "medium"
+        pros: ["very low latency 2-10ms", "efficient binary protocol", "built-in streaming", "type-safe"]
+        cons: ["complex browser setup", "overkill", "steep learning curve", "more infrastructure"]
+    decision: "WebSocket (Full Duplex)"
+    rationale: "Industry standard for real-time bidirectional communication. FastAPI has native async WebSocket support. Proven to handle 50 Hz streaming. Single connection for both data streaming and command sending. Low latency (<20ms typical)."
+    success_criteria: ["WebSocket latency <30ms", "Handle 50 messages/second without buffering", "Graceful reconnection on disconnect", "Commands (Request Config, Turn ON/OFF) respond <100ms"]
+    rollback_plan: "If WebSocket proves unstable in production, implement SSE for data stream + REST API for commands as fallback"
+
+  - decision_id: "ieee-c37118-parser-implementation-2025-01"
+    date: "2025-01-15"
+    context: "FastAPI backend needs to parse IEEE C37.118.2-2011 protocol frames (CFG-1/2/3, data frames, command frames) with CRC-CCITT validation. Must support 50 Hz parsing rate. Future need for multiple protocols (DNP3, Modbus, BPA PDCstream, IEC 61850-90-5)."
+    urgency: "high"
+    options:
+      - name: "Use Existing Python Library (synchrophasor/pypmu)"
+        effort: "1-2 weeks"
+        risk: "low-medium"
+        pros: ["implements IEEE C37.118 standard", "tested and proven", "handles all frame types", "CRC validation included", "active maintenance", "faster development"]
+        cons: ["external dependency", "potential bloat", "library API learning curve", "limited to IEEE C37.118", "limited customization"]
+      - name: "Custom Parser Implementation"
+        effort: "4-6 weeks"
+        risk: "medium-high"
+        pros: ["complete control", "no external dependencies", "optimized for exact needs", "easier multi-protocol support", "deep protocol understanding"]
+        cons: ["significant development time", "risk of implementation bugs", "implement CRC from scratch", "extensive testing needed", "reinventing the wheel"]
+      - name: "Hybrid Approach (Library + Custom)"
+        effort: "2-3 weeks"
+        risk: "medium"
+        pros: ["fast start with proven library", "extend for additional protocols", "best of both worlds"]
+        cons: ["two code paths to maintain", "potential inconsistencies"]
+    decision: "Custom Parser Implementation"
+    rationale: "Complete control over implementation enables optimization for 50 Hz performance. Easier foundation for adding multiple protocols (DNP3, Modbus, IEC 61850-90-5) with consistent architecture. Deep protocol understanding benefits long-term maintenance and debugging. Accept longer development time for architectural flexibility."
+    success_criteria: ["Parse CFG-2 and data frames correctly per IEEE spec", "CRC-CCITT validation 100% accurate", "Handle 100+ frames/second throughput", "Pass compliance tests against real PMU devices", "Unit test coverage >80%"]
+    rollback_plan: "If custom parser has critical bugs or timeline slips beyond 8 weeks, integrate synchrophasor library as temporary solution while continuing custom parser development in parallel"
+
+  - decision_id: "frontend-state-management-2025-01"
+    date: "2025-01-15"
+    context: "React frontend managing real-time 50 Hz data streams, connection state, PMU configuration, STAT flags, graph data buffers (3000+ points), and UI state across 5 panels. Need efficient state management with minimal re-renders."
+    urgency: "medium"
+    options:
+      - name: "React Context + useReducer"
+        effort: "1 week"
+        risk: "medium-high"
+        pros: ["no external dependencies", "simple for small-medium apps", "built into React", "easy to understand"]
+        cons: ["re-render issues at 50 Hz", "not optimized for high-frequency", "context updates re-render all consumers", "hard to optimize"]
+      - name: "Redux Toolkit (RTK)"
+        effort: "2 weeks"
+        risk: "low"
+        pros: ["industry standard", "predictable state updates", "excellent DevTools", "time-travel debugging", "easy to test", "RTK Query"]
+        cons: ["boilerplate even with RTK", "learning curve", "may be overkill", "50 Hz updates challenging"]
+      - name: "Zustand"
+        effort: "1 week"
+        risk: "low"
+        pros: ["minimal boilerplate", "easy to learn", "good performance", "tiny 1 KB bundle", "selective re-rendering", "no providers needed"]
+        cons: ["smaller ecosystem", "less middleware options", "newer library"]
+      - name: "Jotai/Recoil (Atomic State)"
+        effort: "1-2 weeks"
+        risk: "medium"
+        pros: ["fine-grained reactivity", "excellent for high-frequency updates", "minimal re-renders", "good for derived state"]
+        cons: ["learning curve", "complex mental model", "Recoil is experimental"]
+    decision: "Zustand"
+    rationale: "Minimal boilerplate accelerates development. Selective re-rendering critical for 50 Hz performance. 1 KB bundle size keeps frontend lightweight. No provider hell - simpler component tree. Easy to learn for team. Good balance between simplicity and performance."
+    success_criteria: ["State updates don't block 50 Hz rendering", "Re-renders only affected components", "State update latency <5ms", "Easy to debug state changes"]
+    rollback_plan: "If Zustand lacks required features or performance issues, migrate to Redux Toolkit with careful batching of high-frequency updates"
+
+  - decision_id: "graph-data-buffer-strategy-2025-01"
+    date: "2025-01-15"
+    context: "Frequency and phasor angle graphs display last 30-60 seconds at 50 Hz (1500-3000 points per trace, up to 5 phasor traces = 15,000 points total). Need efficient buffer management for real-time updates."
+    urgency: "medium"
+    options:
+      - name: "Circular Buffer in Frontend (JavaScript)"
+        effort: "1-2 weeks"
+        risk: "low"
+        pros: ["simple implementation", "no backend storage needed", "fast access for rendering", "automatic old data discard", "low latency"]
+        cons: ["lost on page refresh", "all data in browser memory", "GC pressure from frequent updates", "no historical data beyond buffer"]
+      - name: "Backend Buffer + Frontend Cache"
+        effort: "2-3 weeks"
+        risk: "medium"
+        pros: ["can retrieve historical data", "backend can optimize storage", "frontend memory stays low", "survives page refresh"]
+        cons: ["more complex architecture", "network latency for data fetch", "backend memory usage", "overkill for real-time only"]
+      - name: "Streaming Window (No Buffer)"
+        effort: "1 week"
+        risk: "medium-high"
+        pros: ["minimal memory usage", "no buffer management", "simple architecture"]
+        cons: ["cannot scroll back in time", "no pause/replay", "limited debugging capability", "poor user experience"]
+      - name: "IndexedDB Persistent Storage"
+        effort: "3 weeks"
+        risk: "medium"
+        pros: ["survives page refresh", "large storage capacity", "can review historical data"]
+        cons: ["complex implementation", "async API overhead", "not needed for real-time only", "overkill for 30-60 second window"]
+    decision: "Circular Buffer in Frontend (JavaScript)"
+    rationale: "Perfect fit for 30-60 second rolling window requirement. Simple implementation with TypedArray for performance. Fast access for uPlot rendering. Automatic old data discard prevents memory growth. No network latency. Meets all requirements without over-engineering."
+    success_criteria: ["Handle 3000 points per trace smoothly", "Memory usage <50 MB for all buffers", "No GC pauses >10ms", "Buffer updates <1ms"]
+    rollback_plan: "If memory or GC issues occur, implement Web Workers for buffer management or switch to Backend Buffer approach"
+
+  - decision_id: "serial-port-communication-2025-01"
+    date: "2025-01-15"
+    context: "Web application needs to support serial port communication (RS-232/RS-485) for PMU connections. Browsers cannot access serial ports directly."
+    urgency: "medium"
+    options:
+      - name: "Backend Serial Proxy (pyserial)"
+        effort: "1-2 weeks"
+        risk: "low"
+        pros: ["backend handles serial ports", "browser stays security-sandboxed", "works on all browsers", "pyserial mature library", "consistent with TCP/UDP pattern"]
+        cons: ["backend must run on same machine as serial device", "cannot use remote browser only"]
+      - name: "Web Serial API (Chrome only)"
+        effort: "2 weeks"
+        risk: "medium"
+        pros: ["direct browser access to serial ports", "no backend proxy needed", "modern API", "good for local use"]
+        cons: ["Chrome/Edge only (not Firefox/Safari)", "security prompts required", "limited browser support", "different code path from TCP/UDP"]
+      - name: "Serial to TCP/IP Converter Hardware"
+        effort: "1 week"
+        risk: "low"
+        pros: ["converts serial to network protocol", "standard TCP/IP handling", "hardware-based solution", "works anywhere"]
+        cons: ["requires external hardware", "additional cost", "deployment complexity", "not always available"]
+      - name: "Electron App (Node.js serialport)"
+        effort: "3 weeks"
+        risk: "medium"
+        pros: ["native serial port access", "works on all platforms", "no browser restrictions"]
+        cons: ["contradicts web-based decision", "larger deployment", "need separate Electron build"]
+    decision: "Backend Serial Proxy (pyserial)"
+    rationale: "Consistent architecture with TCP/UDP backend handling. FastAPI backend runs pyserial to read serial ports and forward data via WebSocket. Works on all browsers. Mature Python library. Backend already required for protocol parsing, adding serial is minimal effort."
+    success_criteria: ["Serial port communication at 9600-115200 baud", "Data forwarding latency <20ms", "Auto-detection of available serial ports", "Handle serial disconnections gracefully"]
+    rollback_plan: "If deployment requires remote-only browser access, document requirement for Serial-to-TCP converter hardware or provide Web Serial API as experimental Chrome-only feature"
+
+  - decision_id: "deployment-containerization-2025-01"
+    date: "2025-01-15"
+    context: "Web-based application with React frontend and FastAPI backend. Need deployment strategy for development, testing, and production environments."
+    urgency: "medium"
+    options:
+      - name: "Docker Compose (Frontend + Backend)"
+        effort: "1 week"
+        risk: "low"
+        pros: ["easy local development", "consistent environments", "simple orchestration", "portable deployment", "industry standard"]
+        cons: ["requires Docker installed", "slight overhead", "networking complexity for serial ports"]
+      - name: "Standalone Python + React Build"
+        effort: "1 week"
+        risk: "low"
+        pros: ["no container overhead", "simple deployment", "direct serial port access", "smaller footprint"]
+        cons: ["environment inconsistencies", "manual dependency management", "harder to reproduce issues"]
+      - name: "Kubernetes Deployment"
+        effort: "3-4 weeks"
+        risk: "medium"
+        pros: ["production-grade orchestration", "scaling capabilities", "health checks", "service mesh"]
+        cons: ["overkill for single-user tool", "complex setup", "steep learning curve", "unnecessary for this scale"]
+      - name: "Single FastAPI App (Serve React Static)"
+        effort: "1 week"
+        risk: "low"
+        pros: ["single deployment artifact", "FastAPI serves built React app", "simple architecture", "one process to manage"]
+        cons: ["rebuild frontend on backend changes", "mixed concerns", "harder to develop independently"]
+    decision: "Docker Compose (Frontend + Backend)"
+    rationale: "Best balance of development convenience and deployment consistency. Frontend (Node dev server) + Backend (FastAPI) as separate services during dev. Production uses nginx for frontend + FastAPI backend. Easy to share dev environments. Standard tool for this architecture."
+    success_criteria: ["docker-compose up works on fresh clone", "Hot reload for both frontend and backend", "Production builds <500 MB total", "Serial port passthrough working in Docker"]
+    rollback_plan: "If Docker serial port access is problematic, provide Standalone Python deployment option as alternative with clear setup instructions"
+
+  - decision_id: "testing-strategy-2025-01"
+    date: "2025-01-15"
+    context: "Custom IEEE C37.118 parser, real-time WebSocket streaming, 50 Hz visualization. Need comprehensive testing strategy for correctness and performance."
+    urgency: "high"
+    options:
+      - name: "Unit + Integration + E2E Tests"
+        effort: "3-4 weeks"
+        risk: "low"
+        pros: ["comprehensive coverage", "catches bugs early", "confidence in refactoring", "industry best practice"]
+        cons: ["significant time investment", "maintenance overhead", "can slow development initially"]
+      - name: "Unit Tests Only (Backend Parser)"
+        effort: "2 weeks"
+        risk: "medium"
+        pros: ["fast to write", "focuses on critical parser logic", "good ROI for parser validation"]
+        cons: ["no integration testing", "misses system-level bugs", "no frontend testing"]
+      - name: "Manual Testing Only"
+        effort: "1 week"
+        risk: "high"
+        pros: ["fastest initial development", "flexible exploratory testing"]
+        cons: ["regression bugs", "hard to verify performance", "not repeatable", "poor long-term quality"]
+      - name: "Contract Testing + Performance Tests"
+        effort: "2-3 weeks"
+        risk: "medium"
+        pros: ["validates protocol compliance", "ensures performance targets", "focused on critical paths"]
+        cons: ["gaps in coverage", "requires test fixtures", "not comprehensive"]
+    decision: "Unit + Integration + E2E Tests"
+    rationale: "Custom parser requires extensive unit tests (IEEE spec compliance). Integration tests validate WebSocket + parser pipeline. E2E tests (Playwright) verify 50 Hz rendering. Performance tests ensure <50ms latency. Accept upfront investment for long-term quality and confidence."
+    success_criteria: [">80% code coverage on parser", "Integration tests for all WebSocket flows", "E2E tests for critical user paths", "Performance tests verify 50 Hz sustained", "CI/CD pipeline runs all tests"]
+    rollback_plan: "If timeline pressure is critical, prioritize Unit Tests for parser + manual E2E testing, add Integration/E2E tests in Phase 7"
+
+  - decision_id: "error-logging-monitoring-2025-01"
+    date: "2025-01-15"
+    context: "Real-time system handling network protocols, parsing binary data, WebSocket communication. Need robust error handling and logging for debugging production issues."
+    urgency: "medium"
+    options:
+      - name: "Structured Logging (Python logging + Frontend console)"
+        effort: "1 week"
+        risk: "low"
+        pros: ["built-in Python logging", "structured JSON logs", "log levels (DEBUG/INFO/ERROR)", "easy to implement", "searchable logs"]
+        cons: ["local only", "no centralized aggregation", "manual log analysis"]
+      - name: "Centralized Logging (ELK Stack / Loki)"
+        effort: "2-3 weeks"
+        risk: "medium"
+        pros: ["centralized log aggregation", "powerful search/analysis", "dashboards", "production-grade"]
+        cons: ["infrastructure overhead", "overkill for single-user tool", "complex setup", "additional services"]
+      - name: "Application Performance Monitoring (Sentry/DataDog)"
+        effort: "1-2 weeks"
+        risk: "low"
+        pros: ["automatic error tracking", "performance monitoring", "real user monitoring", "alerts", "source maps"]
+        cons: ["external dependency", "cost for hosted services", "data privacy concerns", "may be overkill"]
+      - name: "Simple File Logging + Manual Review"
+        effort: "3 days"
+        risk: "medium"
+        pros: ["very simple", "no dependencies", "local file logs", "works offline"]
+        cons: ["hard to search", "no real-time monitoring", "manual correlation", "basic error tracking"]
+    decision: "Structured Logging (Python logging + Frontend console)"
+    rationale: "Right balance for development and initial deployment. Python logging module with JSON formatter for structured logs. Frontend uses browser console with log levels. Messages tab in UI shows protocol events. File rotation for production. No external dependencies. Can upgrade to APM later if needed."
+    success_criteria: ["All errors logged with context", "DEBUG logs help troubleshoot parser issues", "Frontend logs WebSocket events", "Messages tab shows last 1000 protocol events", "Log rotation prevents disk fill"]
+    rollback_plan: "If production debugging is difficult, add Sentry (free tier) for error tracking and performance monitoring"
+
+  - decision_id: "configuration-management-2025-01"
+    date: "2025-01-15"
+    context: "Application needs to store connection profiles, PMU configurations, UI preferences, and application settings. Must persist across sessions."
+    urgency: "low"
+    options:
+      - name: "JSON Files (Local Filesystem)"
+        effort: "3-5 days"
+        risk: "low"
+        pros: ["simple implementation", "human-readable", "easy to edit manually", "version control friendly", "no database needed"]
+        cons: ["no concurrent access control", "manual file management", "no validation"]
+      - name: "SQLite Database"
+        effort: "1-2 weeks"
+        risk: "low"
+        pros: ["structured storage", "ACID transactions", "query capabilities", "schema validation", "single file"]
+        cons: ["overkill for simple config", "requires ORM or raw SQL", "migration complexity"]
+      - name: "Browser LocalStorage + Backend JSON"
+        effort: "1 week"
+        risk: "low"
+        pros: ["UI preferences in browser", "PMU configs on backend", "separation of concerns", "fast access"]
+        cons: ["two storage locations", "sync complexity", "LocalStorage 5-10 MB limit"]
+      - name: "YAML Files (Local Filesystem)"
+        effort: "3-5 days"
+        risk: "low"
+        pros: ["human-readable", "comments supported", "cleaner than JSON", "easy to edit"]
+        cons: ["parsing overhead", "less common in Python ecosystem", "indentation sensitivity"]
+    decision: "JSON Files (Local Filesystem)"
+    rationale: "Simple and sufficient. Store PMU configurations from CFG-2 frames as JSON. Application settings (connection profiles, UI preferences) in separate JSON. FastAPI serves config files. Frontend reads via REST API. Easy to backup, version control, and manually edit. Pydantic for validation."
+    success_criteria: ["PMU config saved on first CFG-2 reception", "Connection profiles persist across restarts", "UI preferences (panel collapsed state, graph settings) saved", "Config files in user home directory or app data folder"]
+    rollback_plan: "If file management becomes complex or requires multi-user, migrate to SQLite with Alembic migrations"
+
+  - decision_id: "css-styling-approach-2025-01"
+    date: "2025-01-15"
+    context: "React frontend needs styling matching mockups (5-panel layout, specific colors, typography, buttons). Need maintainable CSS approach."
+    urgency: "low"
+    options:
+      - name: "Tailwind CSS"
+        effort: "1 week"
+        risk: "low"
+        pros: ["utility-first rapid development", "small production bundle", "no CSS conflicts", "design system built-in", "popular ecosystem"]
+        cons: ["verbose className strings", "learning curve", "requires build step"]
+      - name: "CSS Modules"
+        effort: "1 week"
+        risk: "low"
+        pros: ["scoped styles", "familiar CSS syntax", "no naming conflicts", "works with any preprocessor"]
+        cons: ["more files to manage", "manual design system", "repetitive code"]
+      - name: "Styled Components (CSS-in-JS)"
+        effort: "1-2 weeks"
+        risk: "low"
+        pros: ["dynamic styling", "component-scoped", "TypeScript support", "props-based styling"]
+        cons: ["runtime overhead", "larger bundle", "can slow 50 Hz rendering", "more complexity"]
+      - name: "Plain CSS with BEM"
+        effort: "1-2 weeks"
+        risk: "low"
+        pros: ["no dependencies", "familiar", "lightweight", "fast rendering"]
+        cons: ["naming discipline required", "global namespace", "harder to maintain at scale"]
+    decision: "Tailwind CSS"
+    rationale: "Rapid development with utility classes. Mockups specify exact colors, spacing, typography - Tailwind config perfectly matches. PurgeCSS removes unused styles for small bundle. No runtime overhead (important for 50 Hz). Design consistency enforced by limited utility classes."
+    success_criteria: ["Match mockup visual design exactly", "Production CSS bundle <50 KB", "No CSS-related performance issues", "Responsive layout works on 1100px+ screens"]
+    rollback_plan: "If Tailwind className verbosity becomes problematic, extract common patterns into custom components with CSS Modules"
+
+  - decision_id: "development-environment-2025-01"
+    date: "2025-01-15"
+    context: "Team needs consistent development environment for React + FastAPI + Docker. Need to standardize tools, linters, formatters."
+    urgency: "low"
+    options:
+      - name: "Full Tooling Suite (ESLint, Prettier, Black, MyPy, Pre-commit)"
+        effort: "1 week"
+        risk: "low"
+        pros: ["code quality consistency", "catches bugs early", "auto-formatting", "enforced standards", "better collaboration"]
+        cons: ["initial setup time", "CI/CD integration needed", "can slow commits with pre-commit hooks"]
+      - name: "Minimal Tooling (Prettier + Black only)"
+        effort: "2 days"
+        risk: "medium"
+        pros: ["fast setup", "handles formatting", "minimal friction"]
+        cons: ["no linting", "misses type errors", "inconsistent code quality"]
+      - name: "IDE-based (No Shared Config)"
+        effort: "1 day"
+        risk: "high"
+        pros: ["zero setup", "developer freedom", "fast start"]
+        cons: ["inconsistent formatting", "no enforced standards", "merge conflicts", "poor collaboration"]
+      - name: "Monorepo Tooling (Nx/Turborepo)"
+        effort: "2 weeks"
+        risk: "medium"
+        pros: ["shared tooling", "incremental builds", "task orchestration", "caching"]
+        cons: ["overkill for 2-component project", "learning curve", "complex setup"]
+    decision: "Full Tooling Suite (ESLint, Prettier, Black, MyPy, Pre-commit)"
+    rationale: "Enforce code quality from day one. ESLint + Prettier for TypeScript/React. Black + isort + MyPy for Python. Pre-commit hooks run formatters. VSCode settings.json shared in repo. GitHub Actions CI runs linting. Small upfront investment prevents technical debt."
+    success_criteria: ["All code auto-formatted on save", "Type errors caught before commit", "CI fails on linting errors", "Consistent code style across team"]
+    rollback_plan: "If pre-commit hooks slow development, make them optional and enforce only in CI"
+
+metadata:
+  project: "PMU Connection Tester"
+  version: "1.0"
+  total_decisions: 13
+  last_updated: "2025-01-15"
+  architecture: "Web-based (React + FastAPI)"
+  primary_language: "Python + TypeScript"
+  key_technologies: ["React", "FastAPI", "uPlot", "WebSocket", "Zustand", "Tailwind CSS", "Docker Compose"]
+  estimated_timeline: "16-22 weeks total (Phases 1-7)"

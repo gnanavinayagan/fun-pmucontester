@@ -1,0 +1,285 @@
+<svg width="1400" height="950" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1400" height="950" fill="#f5f5f5"/>
+
+  <!-- Title Bar -->
+  <rect x="0" y="0" width="1400" height="50" fill="#4A90E2"/>
+  <text x="20" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="bold" fill="white">PMU Connection Tester - Prototype</text>
+
+  <!-- Top Row: Connection Setup (Left 40%) + Protocol Configuration (Right 60%) -->
+
+  <!-- Panel 1: Connection Setup (Left 40%) -->
+  <g id="connection-panel">
+    <rect x="20" y="70" width="540" height="200" fill="white" stroke="#B0B0B0" stroke-width="1" rx="4"/>
+    <text x="35" y="95" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#333">🌐 Connection Parameters</text>
+
+    <!-- PMU IP Address -->
+    <text x="35" y="125" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#333">PMU IP Address:</text>
+    <rect x="35" y="130" width="220" height="32" fill="white" stroke="#999999" stroke-width="1" rx="4"/>
+    <text x="45" y="151" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#666">192.168.1.100</text>
+
+    <!-- PMU Port -->
+    <text x="270" y="125" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#333">PMU Port:</text>
+    <rect x="270" y="130" width="120" height="32" fill="white" stroke="#999999" stroke-width="1" rx="4"/>
+    <text x="280" y="151" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#666">4712</text>
+
+    <!-- Local Port -->
+    <text x="35" y="180" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#333">Local Port:</text>
+    <rect x="35" y="185" width="120" height="32" fill="white" stroke="#999999" stroke-width="1" rx="4"/>
+    <text x="45" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#666">4713</text>
+
+    <!-- Connect Button -->
+    <rect x="35" y="230" width="120" height="35" fill="#5CB85C" rx="4"/>
+    <text x="67" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="white">Connect</text>
+
+    <!-- Disconnect Button -->
+    <rect x="170" y="230" width="120" height="35" fill="#D9534F" rx="4"/>
+    <text x="190" y="253" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="white">Disconnect</text>
+
+    <!-- Status Indicator -->
+    <circle cx="315" cy="247" r="8" fill="#28a745"/>
+    <text x="330" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#28a745">Connected</text>
+  </g>
+
+  <!-- Panel 2: Protocol Configuration (Right 60%) -->
+  <g id="protocol-panel">
+    <rect x="580" y="70" width="800" height="200" fill="white" stroke="#B0B0B0" stroke-width="1" rx="4"/>
+    <text x="595" y="95" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#333">Protocol Configuration</text>
+
+    <!-- Device ID -->
+    <text x="595" y="125" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#333">Device ID Code:</text>
+    <rect x="595" y="130" width="150" height="32" fill="white" stroke="#999999" stroke-width="1" rx="4"/>
+    <text x="655" y="151" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#666">235</text>
+
+    <!-- Request Configuration Frame Button -->
+    <rect x="595" y="175" width="760" height="40" fill="#4A90E2" rx="4"/>
+    <text x="860" y="200" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="white">📋 Request Configuration Frame</text>
+
+    <!-- Turn ON/OFF Data Buttons -->
+    <rect x="595" y="225" width="370" height="40" fill="#5CB85C" rx="4"/>
+    <text x="720" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="white">▶️ Turn ON Data</text>
+
+    <rect x="985" y="225" width="370" height="40" fill="#D9534F" rx="4"/>
+    <text x="1105" y="250" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="white">⏹️ Turn OFF Data</text>
+  </g>
+
+  <!-- Middle Row: PMU Configuration (Left 25%) + Data Visualization (Right 75%) -->
+
+  <!-- Panel 3: PMU Configuration & Phasor Selection (Left 25%) -->
+  <g id="pmu-config-panel">
+    <rect x="20" y="290" width="340" height="560" fill="white" stroke="#B0B0B0" stroke-width="1" rx="4"/>
+    <text x="35" y="315" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#333">PMU Configuration</text>
+
+    <!-- PMU Name Dropdown -->
+    <text x="35" y="345" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#333">PMU Name:</text>
+    <rect x="35" y="350" width="290" height="32" fill="white" stroke="#999999" stroke-width="1" rx="4"/>
+    <text x="45" y="371" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#666">SHELBY (ID: 2)</text>
+    <polygon points="310,365 315,370 305,370" fill="#666"/>
+
+    <!-- Phasor Selection Section -->
+    <text x="35" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#333">Select Phasors to Display:</text>
+
+    <!-- Phasor Checkboxes with Mag/Angle Options -->
+    <rect x="35" y="410" width="290" height="205" fill="#F9F9F9" stroke="#E0E0E0" stroke-width="1" rx="3"/>
+
+    <!-- Voltage Phasors -->
+    <text x="45" y="430" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#5CB85C">Voltage Phasors:</text>
+
+    <!-- V1 with Mag/Angle toggles -->
+    <rect x="45" y="440" width="15" height="15" fill="#28a745" stroke="#333" stroke-width="1" rx="2"/>
+    <text x="50" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="white">✓</text>
+    <text x="65" y="452" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#333">V1: 500 kV Bus 1</text>
+
+    <!-- Magnitude checkbox for V1 -->
+    <rect x="200" y="440" width="12" height="12" fill="#28a745" stroke="#333" stroke-width="1" rx="1"/>
+    <text x="202" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="white">✓</text>
+    <text x="215" y="451" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#333">Mag</text>
+
+    <!-- Angle checkbox for V1 -->
+    <rect x="250" y="440" width="12" height="12" fill="#28a745" stroke="#333" stroke-width="1" rx="1"/>
+    <text x="252" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="white">✓</text>
+    <text x="265" y="451" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#333">Ang</text>
+
+    <!-- V2 with Mag/Angle toggles -->
+    <rect x="45" y="465" width="15" height="15" fill="#28a745" stroke="#333" stroke-width="1" rx="2"/>
+    <text x="50" y="477" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="white">✓</text>
+    <text x="65" y="477" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#333">V2: 500 kV Bus 2</text>
+
+    <rect x="200" y="465" width="12" height="12" fill="white" stroke="#999" stroke-width="1" rx="1"/>
+    <text x="215" y="476" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">Mag</text>
+
+    <rect x="250" y="465" width="12" height="12" fill="#28a745" stroke="#333" stroke-width="1" rx="1"/>
+    <text x="252" y="475" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="white">✓</text>
+    <text x="265" y="476" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#333">Ang</text>
+
+    <!-- V3 unchecked -->
+    <rect x="45" y="490" width="15" height="15" fill="white" stroke="#999" stroke-width="1" rx="2"/>
+    <text x="65" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#666">V3: 230 kV Bus 3</text>
+
+    <rect x="200" y="490" width="12" height="12" fill="#F0F0F0" stroke="#CCC" stroke-width="1" rx="1"/>
+    <text x="215" y="501" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#AAA">Mag</text>
+
+    <rect x="250" y="490" width="12" height="12" fill="#F0F0F0" stroke="#CCC" stroke-width="1" rx="1"/>
+    <text x="265" y="501" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#AAA">Ang</text>
+
+    <!-- Current Phasors -->
+    <text x="45" y="530" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#D9534F">Current Phasors:</text>
+
+    <!-- I1 with Mag/Angle toggles -->
+    <rect x="45" y="540" width="15" height="15" fill="#28a745" stroke="#333" stroke-width="1" rx="2"/>
+    <text x="50" y="552" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="white">✓</text>
+    <text x="65" y="552" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#333">I1: Line 1 Current</text>
+
+    <rect x="200" y="540" width="12" height="12" fill="#28a745" stroke="#333" stroke-width="1" rx="1"/>
+    <text x="202" y="550" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="white">✓</text>
+    <text x="215" y="551" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#333">Mag</text>
+
+    <rect x="250" y="540" width="12" height="12" fill="white" stroke="#999" stroke-width="1" rx="1"/>
+    <text x="265" y="551" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">Ang</text>
+
+    <!-- I2 unchecked -->
+    <rect x="45" y="565" width="15" height="15" fill="white" stroke="#999" stroke-width="1" rx="2"/>
+    <text x="65" y="577" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#666">I2: Line 2 Current</text>
+
+    <rect x="200" y="565" width="12" height="12" fill="#F0F0F0" stroke="#CCC" stroke-width="1" rx="1"/>
+    <text x="215" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#AAA">Mag</text>
+
+    <rect x="250" y="565" width="12" height="12" fill="#F0F0F0" stroke="#CCC" stroke-width="1" rx="1"/>
+    <text x="265" y="576" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#AAA">Ang</text>
+
+    <!-- Legend for Mag/Angle -->
+    <text x="45" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#666" font-style="italic">Select phasor, then choose Magnitude/Angle or both</text>
+
+    <!-- Frequency/ROCOF Selection -->
+    <text x="35" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="bold" fill="#333">Frequency Display:</text>
+    <rect x="35" y="635" width="290" height="60" fill="#F9F9F9" stroke="#E0E0E0" stroke-width="1" rx="3"/>
+
+    <rect x="45" y="648" width="15" height="15" fill="#28a745" stroke="#333" stroke-width="1" rx="2"/>
+    <text x="50" y="660" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="white">✓</text>
+    <text x="65" y="660" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#333">Show Frequency (Hz)</text>
+
+    <rect x="45" y="673" width="15" height="15" fill="white" stroke="#999" stroke-width="1" rx="2"/>
+    <text x="65" y="685" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#666">Show ROCOF (dF/dt)</text>
+
+    <!-- PMU Status Box -->
+    <rect x="35" y="710" width="290" height="120" fill="#E8F4F8" stroke="#D0E4EA" stroke-width="1" rx="3"/>
+    <text x="45" y="730" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#333">PMU Status (STAT)</text>
+
+    <text x="45" y="750" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#333">Data Valid: <tspan fill="#28a745" font-weight="bold">✓</tspan></text>
+    <text x="45" y="765" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#333">PMU Sync: <tspan fill="#28a745" font-weight="bold">✓</tspan></text>
+    <text x="45" y="780" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#333">Time Quality: <tspan fill="#28a745" font-weight="bold">Good</tspan></text>
+    <text x="45" y="795" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#333">Frames Received: <tspan font-weight="bold">2,298</tspan></text>
+    <text x="45" y="810" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#333">Phasors: <tspan font-weight="bold">5</tspan>  Freq: <tspan font-weight="bold">60 Hz</tspan></text>
+  </g>
+
+  <!-- Panel 4: Data Visualization with Graphs (Right 75%) -->
+  <g id="visualization-panel">
+    <rect x="380" y="290" width="1000" height="560" fill="white" stroke="#B0B0B0" stroke-width="1" rx="4"/>
+    <text x="395" y="315" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="bold" fill="#4A90E2">Configured frame rate: 30 frames/second</text>
+
+    <!-- Graph 1: Frequency Monitor -->
+    <rect x="395" y="330" width="960" height="160" fill="white" stroke="#D0D0D0" stroke-width="1" rx="3"/>
+    <text x="410" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#333">Frequency Monitor (Hz)</text>
+
+    <!-- Y-axis labels -->
+    <text x="408" y="365" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">60.05</text>
+    <text x="408" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">60.02</text>
+    <text x="408" y="435" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">60.00</text>
+    <text x="408" y="470" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">59.97</text>
+
+    <!-- Grid lines -->
+    <line x1="450" y1="360" x2="1340" y2="360" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="395" x2="1340" y2="395" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="430" x2="1340" y2="430" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="465" x2="1340" y2="465" stroke="#F0F0F0" stroke-width="1"/>
+
+    <!-- Frequency waveform -->
+    <path d="M 460 425 Q 520 420, 580 415 T 700 410 T 820 420 T 940 430 T 1060 435 T 1180 440 T 1300 445"
+          stroke="#2C7BE5" stroke-width="3" fill="none"/>
+
+    <!-- Graph 2: Phasor Angles -->
+    <rect x="395" y="505" width="960" height="180" fill="white" stroke="#D0D0D0" stroke-width="1" rx="3"/>
+    <text x="410" y="525" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#333">Phasor Angles (Degrees)</text>
+
+    <!-- Y-axis labels -->
+    <text x="413" y="540" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">180°</text>
+    <text x="418" y="570" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">90°</text>
+    <text x="423" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">0°</text>
+    <text x="415" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">-90°</text>
+    <text x="410" y="660" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">-180°</text>
+
+    <!-- Grid lines -->
+    <line x1="450" y1="535" x2="1340" y2="535" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="565" x2="1340" y2="565" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="595" x2="1340" y2="595" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="625" x2="1340" y2="625" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="655" x2="1340" y2="655" stroke="#F0F0F0" stroke-width="1"/>
+
+    <!-- Phasor angle traces -->
+    <!-- V1: 500 kV Bus 1 (Green) - Angle -->
+    <path d="M 460 568 L 560 570 L 660 569 L 760 571 L 860 570 L 960 569 L 1060 570 L 1160 571 L 1260 570 L 1330 569"
+          stroke="#5CB85C" stroke-width="3" fill="none"/>
+
+    <!-- V2: 500 kV Bus 2 (Red) - Angle -->
+    <path d="M 460 627 L 560 625 L 660 626 L 760 624 L 860 625 L 960 626 L 1060 625 L 1160 624 L 1260 625 L 1330 626"
+          stroke="#D9534F" stroke-width="3" fill="none"/>
+
+    <!-- Legend for Angles -->
+    <rect x="1150" y="530" width="180" height="50" fill="white" stroke="#CCC" stroke-width="1" rx="3" opacity="0.95"/>
+    <line x1="1160" y1="545" x2="1185" y2="545" stroke="#5CB85C" stroke-width="3"/>
+    <text x="1192" y="549" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#333">V1 Angle: 90°</text>
+
+    <line x1="1160" y1="565" x2="1185" y2="565" stroke="#D9534F" stroke-width="3"/>
+    <text x="1192" y="569" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#333">V2 Angle: -90°</text>
+
+    <!-- Graph 3: Phasor Magnitudes -->
+    <rect x="395" y="700" width="960" height="110" fill="white" stroke="#D0D0D0" stroke-width="1" rx="3"/>
+    <text x="410" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#333">Phasor Magnitudes</text>
+
+    <!-- Y-axis labels -->
+    <text x="408" y="740" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">250 kV</text>
+    <text x="408" y="770" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">150 kV</text>
+    <text x="413" y="800" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#666">50 kV</text>
+
+    <!-- Grid lines -->
+    <line x1="450" y1="735" x2="1340" y2="735" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="765" x2="1340" y2="765" stroke="#F0F0F0" stroke-width="1"/>
+    <line x1="450" y1="795" x2="1340" y2="795" stroke="#F0F0F0" stroke-width="1"/>
+
+    <!-- Phasor magnitude traces -->
+    <!-- V1: 500 kV Bus 1 (Green) - Magnitude -->
+    <path d="M 460 738 L 560 740 L 660 739 L 760 741 L 860 740 L 960 739 L 1060 740 L 1160 741 L 1260 740 L 1330 739"
+          stroke="#5CB85C" stroke-width="3" fill="none"/>
+
+    <!-- I1: Line 1 Current (Blue) - Magnitude -->
+    <path d="M 460 768 L 560 769 L 660 770 L 760 771 L 860 770 L 960 769 L 1060 770 L 1160 771 L 1260 770 L 1330 769"
+          stroke="#5BC0DE" stroke-width="2" fill="none"/>
+
+    <!-- Legend for Magnitudes -->
+    <rect x="1150" y="725" width="180" height="50" fill="white" stroke="#CCC" stroke-width="1" rx="3" opacity="0.95"/>
+    <line x1="1160" y1="740" x2="1185" y2="740" stroke="#5CB85C" stroke-width="3"/>
+    <text x="1192" y="744" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#333">V1 Mag: 230 kV</text>
+
+    <line x1="1160" y1="760" x2="1185" y2="760" stroke="#5BC0DE" stroke-width="2"/>
+    <text x="1192" y="764" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#333">I1 Mag: 125 A</text>
+
+    <!-- Tab Bar -->
+    <g id="tabs">
+      <!-- Graph Tab (Active) -->
+      <rect x="395" y="815" width="100" height="35" fill="white" stroke="#4A90E2" stroke-width="2" rx="4"/>
+      <text x="420" y="837" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#4A90E2">📊 Graph</text>
+
+      <!-- Settings Tab -->
+      <rect x="505" y="815" width="100" height="35" fill="#F9F9F9" stroke="#CCC" stroke-width="1" rx="4"/>
+      <text x="520" y="837" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#666">⚙️ Settings</text>
+
+      <!-- Messages Tab -->
+      <rect x="615" y="815" width="110" height="35" fill="#F9F9F9" stroke="#CCC" stroke-width="1" rx="4"/>
+      <text x="623" y="837" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#666">📝 Messages</text>
+    </g>
+  </g>
+
+  <!-- Status Bar -->
+  <rect x="0" y="920" width="1400" height="30" fill="#E8F4F8"/>
+  <text x="20" y="939" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#666">Total frames: 2,298  │  Frames/sec: 30.1986  │  Total bytes: 156,488  │  Bit rate (mbps): 0.0157  │  Queued buffers: 0</text>
+</svg>
